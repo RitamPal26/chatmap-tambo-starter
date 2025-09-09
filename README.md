@@ -1,148 +1,89 @@
-# Tambo Template
+# 🗺️ ChatMap - Natural Language Interface for Maps
 
-This is a starter NextJS app with Tambo hooked up to get your AI app development started quickly.
+*A TamboHack 2025 Submission*
 
-## Get Started
+Transform complex map interactions into simple conversations. Built with **Tambo AI** and **Next.js**.
 
-1. Run `npm create-tambo@latest my-tambo-app` for a new project
+## ✨ Features
 
-2. `npm install`
+- **Natural Language Control**: "Find restaurants near Marina Beach"
+- **Smart Marker Placement**: "Add a marker at IIT Madras"  
+- **Dynamic Circle Drawing**: "Draw a 5km circle around Chennai Central"
+- **Real-time Map Updates**: Watch the map respond to your words
 
-3. `npx tambo init`
+## 🚀 Quick Start
 
-- or rename `example.env.local` to `.env.local` and add your tambo API key you can get for free [here](https://tambo.co/dashboard).
-
-4. Run `npm run dev` and go to `localhost:3000` to use the app!
-
-## Customizing
-
-### Change what components tambo can control
-
-You can see how the `Graph` component is registered with tambo in `src/lib/tambo.ts`:
-
-```tsx
-const components: TamboComponent[] = [
-  {
-    name: "Graph",
-    description:
-      "A component that renders various types of charts (bar, line, pie) using Recharts. Supports customizable data visualization with labels, datasets, and styling options.",
-    component: Graph,
-    propsSchema: z.object({
-      data: z
-        .object({
-          type: z
-            .enum(["bar", "line", "pie"])
-            .describe("Type of graph to render"),
-          labels: z.array(z.string()).describe("Labels for the graph"),
-          datasets: z
-            .array(
-              z.object({
-                label: z.string().describe("Label for the dataset"),
-                data: z
-                  .array(z.number())
-                  .describe("Data points for the dataset"),
-                color: z
-                  .string()
-                  .optional()
-                  .describe("Optional color for the dataset"),
-              }),
-            )
-            .describe("Data for the graph"),
-        })
-        .describe("Data object containing chart configuration and values"),
-      title: z.string().optional().describe("Optional title for the chart"),
-      showLegend: z
-        .boolean()
-        .optional()
-        .describe("Whether to show the legend (default: true)"),
-      variant: z
-        .enum(["default", "solid", "bordered"])
-        .optional()
-        .describe("Visual style variant of the graph"),
-      size: z
-        .enum(["default", "sm", "lg"])
-        .optional()
-        .describe("Size of the graph"),
-    }),
-  },
-  // Add more components for Tambo to control here!
-];
+```
+git clone https://github.com/RitamPal26/chatmap-tambo-starter.git
+cd chatmap-tambo-starter
+npm install
 ```
 
-You can install this graph component into any project with:
+Set up your environment:
+```
+# Create .env.local
+NEXT_PUBLIC_TAMBO_API_KEY=your_tambo_api_key_here
+```
+
+```
+npx tambo init
+npm run dev
+```
+
+Visit `http://localhost:3000/chatmap` and start chatting with your map!
+
+## 🎯 Try These Commands
+
+- "Find hospitals near Chennai Central"
+- "Add a marker at Marina Beach with label Beautiful Beach"
+- "Draw a 2 kilometer circle around T.Nagar"
+- "Show restaurants near IIT Madras"
+
+## 🛠️ Tech Stack
+
+- **Tambo AI** - Conversational UI framework
+- **Next.js 15** - React framework with App Router
+- **React Leaflet** - Interactive maps
+- **OpenStreetMap** - Geocoding and place data
+- **TypeScript** - Type-safe development
+- **Tailwind CSS** - Styling
+
+## 🏆 TamboHack 2025
+
+This project demonstrates the power of **conversational interfaces** for complex spatial interactions. It turns traditional GIS operations into natural language conversations.
+
+**"Cursor for Maps"** - Making geographic information systems as easy as talking to a friend.
+
+## 📱 Demo
+
+[Add demo GIF or screenshots here]
+
+## 🤝 Contributing
+
+This is a hackathon project built for TamboHack 2025. Feel free to fork and extend!
+
+## 📄 License
+
+MIT License - See LICENSE file for details.
+```
+
+## 🎯 Final Commands Summary
 
 ```bash
-npx tambo add graph
+# Complete sequence (run from your frontend directory)
+cd frontend
+
+# Setup .gitignore
+echo -e ".env.local\n.env\nnode_modules/\n.next/\n*.log" > .gitignore
+
+# Create README (paste the content above)
+# Create README.md with the content provided above
+
+# Git setup and push
+git init
+git add .
+git commit -m "Initial commit: ChatMap - Natural Language Interface for Maps"
+git branch -M main
+git remote add origin https://github.com/RitamPal26/chatmap-tambo-starter.git
+git push -u origin main
 ```
-
-The example Graph component demonstrates several key features:
-
-- Different prop types (strings, arrays, enums, nested objects)
-- Multiple chart types (bar, line, pie)
-- Customizable styling (variants, sizes)
-- Optional configurations (title, legend, colors)
-- Data visualization capabilities
-
-Update the `components` array with any component(s) you want tambo to be able to use in a response!
-
-You can find more information about the options [here](https://tambo.co/docs/concepts/registering-components)
-
-### Add tools for tambo to use
-
-```tsx
-export const tools: TamboTool[] = [
-  {
-    name: "globalPopulation",
-    description:
-      "A tool to get global population trends with optional year range filtering",
-    tool: getGlobalPopulationTrend,
-    toolSchema: z.function().args(
-      z
-        .object({
-          startYear: z.number().optional(),
-          endYear: z.number().optional(),
-        })
-        .optional(),
-    ),
-  },
-];
-```
-
-Find more information about tools [here.](https://tambo.co/docs/concepts/tools)
-
-### The Magic of Tambo Requires the TamboProvider
-
-Make sure in the TamboProvider wrapped around your app:
-
-```tsx
-...
-<TamboProvider
-  apiKey={process.env.NEXT_PUBLIC_TAMBO_API_KEY!}
-  components={components} // Array of components to control
-  tools={tools} // Array of tools it can use
->
-  {children}
-</TamboProvider>
-```
-
-In this example we do this in the `Layout.tsx` file, but you can do it anywhere in your app that is a client component.
-
-### Change where component responses are shown
-
-The components used by tambo are shown alongside the message resopnse from tambo within the chat thread, but you can have the result components show wherever you like by accessing the latest thread message's `renderedComponent` field:
-
-```tsx
-const { thread } = useTambo();
-const latestComponent =
-  thread?.messages[thread.messages.length - 1]?.renderedComponent;
-
-return (
-  <div>
-    {latestComponent && (
-      <div className="my-custom-wrapper">{latestComponent}</div>
-    )}
-  </div>
-);
-```
-
-For more detailed documentation, visit [Tambo's official docs](https://docs.tambo.co).
